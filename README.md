@@ -1,93 +1,331 @@
-# AI Newsroom OS — 기사 중심 뉴스 제작 워크플로우
+# AI Newsroom OS
 
-> **README 구조 개편:** 2026-11-16 · 기존 설명·명령·이미지·원저작자 표기를 보존하고, 제품·의사결정·검증 기준으로 재배열했습니다. **이번 작업에서는 앱이나 테스트를 재실행하지 않았습니다.** 기재된 성과는 원본 README의 주장입니다.
+> **취재의 맥락을 잃지 않고, 한 편의 기사를 완성하다.**
 
-**읽는 순서:** 0~2 제품 설명 → 3~4 설계 판단 → 5~8 실행·검증·권리 → 9 다음 단계.
+기자의 취재자료 수집, 녹취, 근거 검증, 기사 작성, 플랫폼별 콘텐츠 제작과 보관을 하나의 기사 ID로 연결하는 **Windows 로컬 설치형 뉴스룸 워크스페이스**입니다. 민감한 원고와 취재자료는 암호화 저장소에 두고, AI는 기자의 편집과 검증을 보조합니다.
 
-## 0. 30초 요약·실행 상태
+[![GitHub Releases](https://img.shields.io/badge/Windows-Releases-24292f?style=for-the-badge&logo=github)](https://github.com/beang66/ai-newsroom-os/releases)
+[![Architecture](https://img.shields.io/badge/Architecture-Documentation-354968?style=for-the-badge)](docs/architecture/)
 
-![React](https://img.shields.io/badge/React-19.2-61DAFB?logo=react&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-8.3-646CFF?logo=vite&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
-![Node.js](https://img.shields.io/badge/Node.js-Express_5-339933?logo=node.js&logoColor=white)
-![Platform](https://img.shields.io/badge/Platform-Windows-0078D6?logo=windows&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react)
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python)
+![Node.js](https://img.shields.io/badge/Node.js-Express-339933?style=flat-square&logo=nodedotjs)
+![SQLCipher](https://img.shields.io/badge/Storage-SQLCipher-003B57?style=flat-square)
+![Supabase](https://img.shields.io/badge/Supabase-Auth%20%26%20Storage-3ECF8E?style=flat-square&logo=supabase)
 
-기사 한 건이 발행되기까지 기자가 오가는 프로그램을 하나의 작업 공간으로 묶은 **로컬 설치형 뉴스룸 앱**입니다.
-취재자료·녹취·팩트체크·기사 작성·플랫폼 변환·보관을 **기사 ID 하나**로 연결하고, 원고는 내 PC의 암호화 저장소(SQLCipher)에 둡니다.
+<div align="center"><img src="docs/images/screen-writer.webp" width="95%" alt="AI Newsroom OS 기사 작성 화면"></div>
 
-## 1. 사용자 문제·프로젝트 목표
+**Team Finally · 팀장 / 안정빈 — 제품 기획, 데이터 구조 설계, 데스크·데이터맵·보관함·권한 설계 및 통합**
 
-**문서에 기록된 문제:** 기자가 취재자료·녹취·검증·작성·플랫폼 변환·보관을 여러 프로그램에서 처리한다.
+| 핵심 작업 화면 | 제작팀 | 프론트엔드 회귀 테스트 | 빌드 모듈 |
+| :---: | :---: | :---: | :---: |
+| 6개 | 5인 | 99/99 통과 | 2,005개 |
 
-**제품 목표:** 하나의 기사 ID로 취재에서 보관까지 연결하는 로컬 뉴스룸 작업 공간을 제공한다.
+| 취재·정리 | 기사 편집·검증 | 플랫폼 제작 | 지식 관리 |
+| --- | --- | --- | --- |
+| 녹음 전사<br>화자별 편집<br>근거자료 수집 | 원고 작성<br>AI 제목·부제 제안<br>문장별 근거 검토 | Instagram·Threads<br>카드뉴스 편집<br>검수·내보내기 | 기사·자료 관계 탐색<br>검토 우선순위<br>버전·보관·공유 |
 
-> **추가 확인:** 현업 테스트 원본, 시간 절감 효과, 통합 E2E 결과는 자료와 연결해 증명해야 한다. 소개 문장만으로 실사용 효과가 입증되지는 않는다.
+<a id="contents"></a>
+## 📑 목차
 
-## 2. 핵심 사용 흐름·기능
+1. [프로젝트 개요](#overview)
+2. [기획 배경](#problem)
+3. [기술 스택과 배포 구조](#architecture)
+4. [주요 화면](#features)
+5. [AI 처리 흐름과 보호 장치](#ai-flow)
+6. [해석 원칙](#principles)
+7. [기술적 의사결정](#decisions)
+8. [프로젝트 구조와 데이터 모델](#data)
+9. [설치 및 실행](#setup)
+10. [검증 결과](#verification)
+11. [회고와 향후 계획](#retrospective)
+12. [라이선스](#license)
 
-### Screenshots
+<a id="overview"></a>
+## 📋 프로젝트 개요
 
-| 기사 작성 | 팩트체크 |
-|---|---|
-| ![기사 작성](docs/images/screen-writer.webp) | ![팩트체크](docs/images/screen-factcheck.webp) |
-| **오디오 전사 & AI 요약** | **콘텐츠 변환 (카드뉴스)** |
-| ![오디오 전사](docs/images/screen-interview.webp) | ![콘텐츠 변환](docs/images/screen-convert.webp) |
-| **데이터맵** | **보관함** |
-| ![데이터맵](docs/images/screen-datamap.webp) | ![보관함](docs/images/screen-archive.webp) |
+| 항목 | 내용 |
+| --- | --- |
+| 목표 | 취재에서 송고·보관까지 기사 단위의 맥락과 근거를 유지하는 작업 공간 |
+| 대상 | 개인 기자, 에디터, 뉴스 제작팀 |
+| 원칙 | 로컬 데이터 통제, 근거 추적, 기자의 최종 편집 판단, 명시적인 자료 관계 |
+| 팀 | Team Finally · 5인 |
+| 담당 | 안정빈: 제품·데이터 설계, 데스크·데이터맵·보관함·접근 권한, 통합 |
+| 실행 환경 | Windows 데스크톱(pywebview/WebView2), 브라우저 개발 환경 |
+| 기술 문서 | [제품 정의](PRODUCT.md) · [운영 모델](docs/PROJECT_OPERATING_MODEL_v1.0.md) · [저장 설계](docs/STORAGE_DESIGN.md) |
 
-### Features
+### 👥 팀별 역할
 
-- **오늘의 데스크** — 상태별 기사 건수, 지금 집중할 기사, 확인할 것, 마감 큐
-- **기사 작성** — 제목·부제·본문 직접 작성 + AI 제안, 사진 검색·출처 표기, 사진 편집(비율·모자이크)
-- **팩트체크** — 본문에서 확인할 문장을 뽑고, 등록한 근거자료에서 근거를 찾아 문장별로 판정
-  - 의미 검색(DenseFly) + 키워드 검색(BM25)을 순위 융합(RRF)해 판정기로 보낼 후보를 좁힘
-- **인터뷰·녹취** — NAVER CLOVA Speech 장문 전사, 화자별 편집·메모·폴더, 발언을 기사로 보내기
-- **콘텐츠 변환** — 원고를 불변 고정본으로 얼린 뒤 Instagram·Threads·카드뉴스 원고 생성, 원문 근거 검수, 카드 렌더
-- **데이터맵** — 기사·자료·Markdown 파일의 링크·백링크·미해결 링크를 관계망으로 탐색
-- **보관함** — 원고·송고본 구분, 통합 검색·필터·미리보기, 휴지통 복구, 기사 공유(owner·viewer·importer 권한)
-- **환경 설정** — 로컬 AI 모델(ONNX) 설치, 사용자 자료 암호화 백업·복구
-- **저장** — 자동 저장(작업본 1칸)·수동 저장(새 리비전)·송고(CMS 성공 시에만 기록)를 분리
+| 이름 | 역할 | 담당 |
+| --- | --- | --- |
+| 안정빈 | Product / Integration | 제품·데이터 설계, 데스크·데이터맵·보관함·접근 권한 |
+| 강창희 | App Core / AI | 앱 통합, 팩트체크, 계정·보안·백업 |
+| 박소현 | UI/UX / Transcript | 전체 화면 UI/UX, STT·녹취 |
+| 고서연 | Authoring / Media | 기사 작성·저장·송고, 제목·부제, 사진 |
+| 이정민 | Distribution | 플랫폼 원고·카드뉴스, 검수, Renderer |
 
-## 3. 시스템 구조·데이터·기술
+<a id="problem"></a>
+## 🎯 기획 배경
 
-### Tech Stack
+| 문제 | 왜 문제인가 | 해결 |
+| --- | --- | --- |
+| 취재자료와 원고가 별도 도구에 분산 | 기사 수정 시 근거와 맥락을 다시 찾아야 함 | 기사 ID에 자료·녹취·원고·고정본 연결 |
+| 검증할 문장이 본문 안에 흩어짐 | 어떤 근거를 확인해야 하는지 추적하기 어려움 | 문장 단위 추출·검색·근거 판정 |
+| 플랫폼별 반복 편집 | 기사 원문과 파생 문안이 달라질 수 있음 | 고정본 기반 플랫폼 변환·검수 |
+| 자료가 늘어나면서 관계 파악이 어려움 | 다음에 읽을 자료와 누락된 링크가 불분명 | 데이터맵의 직접·간접 관계, 검토 우선순위, 다음 행동 |
+| 민감한 취재자료의 외부 노출 우려 | 파일 보관·전송·권한 관리가 필요 | 계정별 SQLCipher 저장소 및 인증된 프록시 |
 
-**Frontend (`src/`):** React 19.2, Vite 8.3, Tailwind CSS 4, lucide-react, Pele (Mermaid → SVG), @ssabrojs/hwpxjs, oxlint
-
-**Desktop · Local Core (`article_editor/`):** Python 3.10+, pywebview + WebView2, SQLCipher (스키마 v8), keyring, ONNX Runtime (DirectML), KeT5·KoBART (제목·부제), pypdf·pdfplumber·olefile, PyInstaller, Playwright
-
-**Platform Generator (`platform-generator/`):** Node.js (CommonJS), Express 5, openai SDK, jsdom, @mozilla/readability, Playwright
-
-**Remote Proxy (`backend/`):** Python 표준 라이브러리만 사용, Render 배포
-
-**External Services:** OpenAI, NAVER CLOVA Speech, Cloudflare Workers AI, Supabase (Auth·Postgres·Storage), Unsplash, CMS 송고 API
-
-### Architecture
-
-```text
-src/ (React UI)
-   │  HTTP(개발) 또는 IPC(배포)        src/api/
-   ▼
-article_editor/app/core (Python 코어, SQLCipher 로컬 DB, 기본 포트 8765)
-   │                        │
-   ▼                        ▼
-platform-generator/     backend/ + Supabase
-(플랫폼 변환)            (외부 AI 중계·인증·공유·사진·클라우드 백업)
+```mermaid
+flowchart LR
+  subgraph Gather["취재"]
+    A["자료 가져오기"] --> B["녹취·발언 정리"]
+  end
+  subgraph Edit["편집"]
+    C["기사 작성"] --> D["근거 검토"]
+    D --> E["원고 수정·확정"]
+    D --> C
+  end
+  subgraph Distribute["제작·보관"]
+    F["고정본"] --> G["플랫폼 문안·카드"]
+    G --> H["검수·내보내기"]
+  end
+  B --> C
+  E --> F
+  H --> I["보관함"]
+  A --> J["데이터맵"]
+  I --> J
+  J --> C
 ```
 
-화면은 Core API 하나만 부르고, 외부 AI와 CMS는 반드시 인증된 원격 프록시를 거칩니다. 프론트(웹뷰)는 로그인 토큰을 알지 못하며 Core 메모리에만 둡니다.
+<a id="architecture"></a>
+## 🏗️ 기술 스택과 배포 구조
 
-## 4. 핵심 의사결정·대안
+| 계층 | 기술 | 역할 |
+| --- | --- | --- |
+| Frontend | React 19, Vite 8, Tailwind CSS 4, lucide-react | 6개 작업 화면, 공통 UI 및 API 어댑터 |
+| Desktop | Python, pywebview, WebView2, PyInstaller | 로컬 앱 실행 및 Windows 패키징 |
+| App Core | Python, HTTP / IPC | 기사·자료·인증·저장·AI·작업 관리 |
+| Storage | SQLCipher, keyring | 계정별 암호화 저장소와 기기 키 |
+| AI | ONNX Runtime, KeT5, KoBART, OpenAI, CLOVA Speech, Cloudflare Workers AI | 제목·부제, 검색·판정, 녹취와 요약 |
+| Platform Generator | Node.js, Express, Playwright | 플랫폼 문안·카드 검수와 이미지 렌더링 |
+| Cloud | Supabase, Render | 인증, 공유·백업, 외부 API 프록시 |
+| Media | Unsplash, PDF·HWP 계열 파서 | 사진 탐색 및 취재자료 텍스트 추출 |
 
-> **확인 필요:** 채택안/대안/선택 이유와 검증 가능한 설계 변경 근거가 있으면 기입.
+```mermaid
+flowchart TB
+  subgraph Client["Windows / 개발 브라우저"]
+    UI["React UI"] --> API["src/api"]
+    API -->|HTTP 또는 IPC| Core["Python App Core"]
+    Core --> Vault[("SQLCipher Vault")]
+    Core --> Models["로컬 ONNX 모델"]
+    Core --> Generator["Node.js 플랫폼 변환기"]
+  end
+  subgraph Remote["원격 서비스"]
+    Proxy["Render 인증 프록시"] --> AI["OpenAI / CLOVA / Workers AI"]
+    Proxy --> Media["Unsplash / CMS"]
+    Auth["Supabase Auth / Storage"]
+  end
+  Core --> Proxy
+  Core --> Auth
+  Generator --> Core
+```
 
-## 5. 설치·실행·배포
+- UI의 코어 접근은 `src/api/`에 집중시키고 HTTP와 IPC를 분리한다.
+- 인증 토큰 및 외부 서비스 접근은 코어와 서버에서 처리한다. 외부 API 키는 원격 프록시 환경 변수로 관리한다.
+- [OpenAPI 계약](docs/architecture/OPENAPI_v0.8.yaml) · [코어 통합 계약](docs/architecture/CONTRACT_ALIGNMENT_v0.8.md) · [Render Blueprint](render.yaml)
 
-### Run Locally
+<a id="features"></a>
+## ✨ 주요 화면
 
-Python과 Node.js가 필요합니다.
+### 🗓️ 오늘의 데스크
 
-**Windows 데스크톱 창으로 실행** — 최신 UI를 빌드하고 창을 엽니다. 의존성은 배치 파일이 프로젝트 로컬에 설치합니다.
+저장된 기사 상태, 마감, 처리할 작업을 요약한다. 상태별 항목을 선택하면 대응하는 작업 화면이나 필터가 적용된 보관함으로 이동한다. 구현: [DeskView](src/components/DeskView.jsx).
+
+### ✍️ 기사 작성과 팩트체크
+
+<p align="center"><img src="docs/images/screen-writer.webp" width="48%" alt="기사 작성"><img src="docs/images/screen-factcheck.webp" width="48%" alt="팩트체크"></p>
+
+- 제목·부제·본문을 편집하고 AI 제안을 선택하거나 수정한다. 사진 검색, 출처 표기, 비율 조정과 모자이크를 지원한다.
+- 원고를 검토할 문장으로 나누고 등록 자료에서 관련 근거를 검색해 확인할 수 있게 한다.
+- 자동 저장은 작업본, 수동 저장은 리비전, 송고는 CMS 성공 응답과 연결해 구분한다.
+
+구현: [ArticleWriter](src/components/ArticleWriter.jsx) · [FactCheckDrawer](src/components/FactCheckDrawer.jsx).
+
+### 🎙️ 인터뷰·녹취
+
+<p align="center"><img src="docs/images/screen-interview.webp" width="90%" alt="인터뷰·녹취"></p>
+
+CLOVA Speech로 전사하고 화자·발언·폴더 단위로 내용을 정리한다. 필요한 발언을 기사 작성 화면으로 전달하며 긴 녹취는 분할 요약 후 통합한다. 구현: [InterviewStudio](src/components/interview/InterviewStudio.jsx).
+
+### 📰 콘텐츠 변환
+
+<p align="center"><img src="docs/images/screen-convert.webp" width="90%" alt="콘텐츠 변환"></p>
+
+- 기사 고정본을 기준으로 Instagram·Threads 문안과 카드뉴스를 만든다.
+- 원문과 생성 결과를 비교 검수하고 문안·사진·디자인을 수정한다.
+- 카드별 JPG 렌더링, 수정 카드의 재렌더링, 실패 카드 재시도를 지원한다.
+
+구현: [PlatformStudio](src/components/PlatformStudio.jsx) · [card renderer](platform-generator/card-renderer.js).
+
+### 🕸️ 데이터맵
+
+<p align="center"><img src="docs/images/screen-datamap.webp" width="90%" alt="데이터맵 관계 탐색"></p>
+
+**자료를 보여 주는 그래프에서, 다음 검토 행동을 선택하는 작업 도구로.**
+
+- 기사·취재자료·녹취·Markdown 링크를 실제 저장된 관계에 따라 탐색하고, 링크·백링크·미해결 링크를 확인한다.
+- 노드를 선택하면 연결 맥락, 관련 프로젝트, 직접 연결 자료와 관련 자료를 구분하고 자료 열기 및 관련 노드 이동을 제안한다.
+- 자료별 우선 검토·일반·나중 등 사용자 지정 우선순위를 저장하고 직접 연결과 간접 연결을 시각적으로 구분한다. 우선순위는 작업 순서이며 관련성 점수나 진실성 점수가 아니다.
+
+구현: [DataMapView](src/features/data-map/DataMapView.jsx) · [ContextPanel](src/features/data-map/components/ContextPanel.jsx) · [reviewPriority](src/features/data-map/domain/reviewPriority.js).
+
+### 🗂️ 보관함과 환경 설정
+
+<p align="center"><img src="docs/images/screen-archive.webp" width="48%" alt="보관함"><img src="docs/images/screen-settings.webp" width="48%" alt="환경 설정"></p>
+
+원고·송고본을 구분하고 검색·필터·미리보기·휴지통 복구를 제공한다. 기사 공유 권한(owner·viewer·importer), 로컬 AI 엔진, 암호화 백업과 복구를 관리한다.
+
+구현: [ArchiveView](src/components/ArchiveView.jsx) · [SettingsView](src/components/SettingsView.jsx).
+
+<a id="ai-flow"></a>
+## ⚙️ AI 처리 흐름과 보호 장치
+
+### 🔎 문장 단위 근거 검토
+
+```mermaid
+sequenceDiagram
+  actor J as 기자
+  participant UI as 편집 화면
+  participant C as App Core
+  participant R as 근거 검색
+  participant V as 판정기
+  J->>UI: 기사와 근거자료 선택
+  UI->>C: 문장 검토 요청
+  C->>R: 주장 추출 및 후보 검색
+  R-->>C: 의미·키워드 검색 후보
+  C->>V: 주장과 근거 후보
+  V-->>C: 판정 및 근거
+  C-->>UI: 문장별 검토 결과
+  UI-->>J: 근거 확인 및 원고 수정
+```
+
+| 모듈 | 역할 | 구현 |
+| --- | --- | --- |
+| 제목·부제 보조 | 로컬 모델과 원격 생성 경로, 후보 제안 | [headline.py](article_editor/app/core/ai/headline.py) |
+| RAG 검증 | 의미 검색(DenseFly), BM25 후보를 RRF로 융합하고 근거를 판정 | [retrieval.py](article_editor/app/core/ai/factcheck/retrieval.py), [fusion.py](article_editor/app/core/ai/factcheck/fusion.py) |
+| 녹취 및 요약 | CLOVA 전사, 긴 녹취 분할·통합 요약 | [router.py](article_editor/app/core/ai/router.py), [clova_speech.py](article_editor/app/core/ai/clova_speech.py) |
+| 플랫폼 제작 | 기사 고정본 기반 문안 생성·원문 근거 검수 | [draft-validator.js](platform-generator/draft-validator.js) |
+
+### 🛡️ 승인·실패·비용 제어
+
+```mermaid
+flowchart TD
+  A["기자 요청"] --> B{"기능·설정·권한 충족?"}
+  B -->|아니오| C["오류·설정 안내 / 수동 편집"]
+  B -->|예| D["AI 요청 또는 로컬 모델"]
+  D --> E{"응답 유효?"}
+  E -->|아니오| F["실패 표시 / 재시도"]
+  E -->|예| G["결과 제시"]
+  G --> H["기자 검토·수정"]
+  H --> I["저장 / 내보내기 / 송고 요청"]
+  I --> J{"CMS 송고 성공?"}
+  J -->|예| K["송고 완료 기록"]
+  J -->|아니오| L["송고 미완료 유지"]
+```
+
+| 보호 장치 | 동작 및 범위 |
+| --- | --- |
+| 사용자 승인 | AI 후보·검수 결과를 기자가 확인하고 수정하며 CMS 성공 응답과 송고 기록을 분리 |
+| 전사 비용 한도 | 로컬 계정 저장소 기준 기본 파일당 20분·월 20분; `CLOVA_MAX_FILE_MINUTES`, `CLOVA_MONTHLY_MINUTES` 설정으로 제어. 여러 PC의 사용량을 합산하지 않음 |
+| 프록시 제한 | Render 설정의 일반 요청 기본 120회/분, CLOVA 기본 5회/분·동시 2건 |
+| 모델 선택 | ONNX 설치 및 AI 엔진 설정에 따라 로컬 제목·부제 보조 경로 선택. 일부 최종 생성·요약은 원격 AI 필요 |
+| 키·서비스 장애 | 원격 기능은 인증 및 설정이 필요하며 실패 시 오류를 반환한다. 원고 수동 편집과 로컬 자료 관리를 AI 생성과 분리 |
+| 데이터 보호 | SQLCipher, 계정별 키, 암호화 백업. 외부 AI 요청 시 해당 기능에 필요한 데이터는 서비스로 전송될 수 있음 |
+| 카드 렌더 장애 | 성공 카드 재사용, 실패 카드만 재시도. 변경된 카드만 준비 상태 해제 |
+
+<a id="principles"></a>
+## 📏 해석 원칙
+
+| 할 수 있는 말 | 할 수 없는 말 |
+| --- | --- |
+| 등록 근거에서 해당 주장과 관련된 내용을 찾았다 | 모든 외부 사실의 진위를 확인했다 |
+| 데이터맵은 기사·자료의 저장된 관계를 보여 준다 | 그래프 연결 수가 자료의 신뢰도나 중요도를 증명한다 |
+| 검토 우선순위는 기자가 지정한 작업 순서다 | AI가 자료의 진실성을 점수화했다 |
+| 회귀 테스트로 정해진 동작과 계약을 확인했다 | 실제 기자의 작업시간 절감이나 AI 정확도가 입증되었다 |
+| 고정본을 사용해 파생 콘텐츠의 원문을 추적한다 | 생성 문안이 언제나 정확하고 자동 송고가 보장된다 |
+
+<a id="decisions"></a>
+## 💡 기술적 의사결정
+
+| 항목 | 채택안 | 비교 가능한 대안 | 이유 |
+| --- | --- | --- | --- |
+| 작업 단위 | 기사 ID 및 고정본 | 파일 단위 별도 관리 | 자료·원고·파생 콘텐츠의 동일한 출처 추적 |
+| 데이터 저장 | 계정별 로컬 SQLCipher | 평문 파일 또는 클라우드 우선 DB | 취재자료의 로컬 통제와 암호화 |
+| UI 통합 | 공통 Core API, HTTP/IPC 어댑터 | 화면별 직접 API 호출 | 데스크톱과 개발 브라우저에서 계약 일관성 유지 |
+| 근거 검색 | 의미·키워드 검색 및 순위 융합 | 단일 검색 방식 | 표현 차이와 고유명사·키워드를 함께 고려 |
+| 데이터맵 | 실제 연결 + 사용자 지정 검토 우선순위 | 유사성 기반 자동 연결·자동 점수 | 추정 관계와 취재 근거를 혼동하지 않음 |
+| 생성 및 송고 | 고정본·검수·CMS 성공 기록 분리 | AI 결과 자동 발행 | 기자의 편집 판단과 발행 이력 보존 |
+| 배포 | Windows 앱 + 인증된 원격 프록시 | 전체 SaaS 배포 | 로컬 자료 보관과 서버 비밀 관리 분리 |
+
+비교 열은 현재 구조의 설계 트레이드오프이며 과거에 모든 대안을 구현했다는 뜻은 아니다.
+
+<a id="data"></a>
+## 📂 프로젝트 구조와 데이터 모델
+
+```text
+ai-newsroom-os/
+├── src/
+│   ├── api/                     # HTTP·IPC, Core API 계약
+│   ├── components/              # 데스크·기사·녹취·변환·보관함
+│   ├── features/data-map/       # 그래프·맥락 패널·검토 순서
+│   └── lib/                     # 카드·원고·전사 상태와 편집 로직
+├── article_editor/
+│   ├── app/core/                # 인증·저장·AI·공유·작업 관리자
+│   ├── dev/tests/               # 계약·회귀·UI·Python 테스트
+│   ├── integration/             # Supabase SQL 및 공통 계약
+│   └── packaging/               # Windows 패키징
+├── platform-generator/          # 플랫폼 변환·검수·렌더링
+├── backend/                     # 인증 및 외부 API 프록시
+├── research/factcheck-judge/    # 판정 모델 연구
+├── docs/                        # 화면·ERD·OpenAPI·저장 설계
+└── render.yaml                  # 원격 프록시 배포 정의
+```
+
+### 🗄️ 핵심 데이터 관계
+
+```mermaid
+flowchart LR
+  A["기사 ID"] --> B["작업본 / 리비전"]
+  A --> C["취재자료 / 사진"]
+  A --> D["연결된 녹취"]
+  B --> E["고정본"]
+  E --> F["플랫폼 변환 결과"]
+  B --> G["CMS 송고 기록"]
+  C --> H["데이터맵"]
+  D --> H
+  A --> H
+  N["Markdown 문서"] --> L["명시 링크 / 백링크"]
+  L --> H
+```
+
+| 데이터 | 저장·관계 |
+| --- | --- |
+| 기사·리비전·고정본 | 기사 ID를 기준으로 작업본·저장 이력·파생 콘텐츠 원문을 구분 |
+| `sources` | 취재자료 원본 및 추출 텍스트 |
+| `transcripts` | 녹음 및 전사 |
+| `media`, `media_assets` | 사진 및 편집 자산 |
+| `knowledge_files`, `knowledge_links` | 가져온 Markdown 문서와 명시 링크 |
+| 검토 우선순위 | 워크스페이스 범위의 사용자 지정 로컬 상태 |
+| `app_meta` | 전사 시간 등 앱 메타데이터 |
+
+[상세 ERD](docs/architecture/ERD_v0.8.md) · [저장 설계](docs/STORAGE_DESIGN.md) · [데이터맵 통합](docs/architecture/DATA_MAP_INTEGRATION.md)
+
+<a id="setup"></a>
+## 🚀 설치 및 실행
+
+### 💻 방법 1 — Windows 데스크톱
+
+Python 3.10+, Node.js, Windows WebView2가 필요하다.
 
 ```powershell
 git clone https://github.com/beang66/ai-newsroom-os.git
@@ -95,104 +333,109 @@ cd ai-newsroom-os
 .\article_editor\start_window_fresh.bat
 ```
 
-**브라우저 개발 모드** — 터미널 두 개를 사용합니다.
+배치 파일은 프로젝트 의존성을 준비하고 UI를 빌드한 뒤 데스크톱 창을 실행한다. 패키징 방법은 [Windows 패키징 문서](article_editor/packaging/README.md)를 참고한다.
+
+### 🧪 방법 2 — 브라우저 개발
+
+저장소 루트에서 터미널 두 개를 사용한다.
 
 ```powershell
-# 터미널 1: 코어 API (기본 포트 8765)
+# 터미널 1: App Core (8765)
 cmd /c article_editor\scripts\ensure_storage_deps.bat
 py -3 .\article_editor\app\server.py
 ```
 
 ```powershell
-# 터미널 2: 메인 UI
+# 터미널 2: UI (5173)
 npm ci
 npm run dev
 ```
 
-브라우저에서 http://127.0.0.1:5173 을 엽니다. `npm run build` 결과는 `article_editor/app/frontend/`에 생성되며 Python 코어와 EXE 패키징이 같은 결과를 사용합니다.
-
-**플랫폼 변환기(개발용 카드 편집실)**
+[http://127.0.0.1:5173](http://127.0.0.1:5173)에서 UI를 연다. 개발용 플랫폼 편집실이 필요하면 별도 터미널에서 실행한다.
 
 ```powershell
 cd platform-generator
 npm ci
-npm start   # http://localhost:3001
+npm start
 ```
 
-### Environment Variables
+### 🔑 환경 변수
 
-**프론트 (`.env`, `.env.example` 참고)**
+프론트 설정은 [루트 .env.example](.env.example), 코어 설정은 [article_editor/.env.example](article_editor/.env.example), 프록시 설정은 [backend/.env.example](backend/.env.example)을 참고한다.
 
-| 변수 | 설명 |
-|---|---|
-| `VITE_DATA_MAP_MODE` | `demo`(로컬 UI 확인) 또는 `api`(Core 연동) |
-| `VITE_WORKSPACE_ID` | 작업공간 ID (연동 시 Core 세션에서 받음) |
-| `VITE_CORE_BASE_URL` | 비우면 같은 출처 `/v1` 사용 |
-| `VITE_GA_TRACKING_ID` | GA4 측정 ID (분석 동의 후에만 전송) |
+| 위치 / 변수 | 필요 여부 | 설명 및 미설정 시 동작 |
+| --- | --- | --- |
+| UI · `VITE_DATA_MAP_MODE` | 선택 | demo / api 모드; 예제는 demo |
+| UI · `VITE_WORKSPACE_ID` | 연동 시 | Core 세션·기사 맥락의 워크스페이스 ID |
+| UI · `VITE_CORE_BASE_URL` | 선택 | 비우면 같은 출처 사용 |
+| Core · `AI_BACKEND_URL` | 원격 기능 | 원격 AI 프록시 주소 |
+| Proxy · `OPENAI_API_KEY` | 원격 생성 시 | 미설정 시 해당 AI 기능 사용 불가 |
+| Proxy · `CLOVA_SPEECH_INVOKE_URL`, `CLOVA_SPEECH_SECRET_KEY` | 전사 시 | 미설정 시 CLOVA 전사 불가 |
+| Proxy · `SUPABASE_URL`, `SUPABASE_ANON_KEY` | 인증 시 | 인증·권한 검사 |
+| Proxy · `CF_ACCOUNT_ID`, `CF_API_TOKEN` | Workers AI 사용 시 | 해당 원격 모델 설정 |
+| Proxy · `UNSPLASH_ACCESS_KEY` | 사진 검색 시 | 미설정 시 Unsplash 검색 불가 |
+| Proxy · `CMS_PUBLISH_URL`, `CMS_BEARER_TOKEN`, `CMS_ALLOWED_EMAILS` | CMS 송고 시 | 송고 대상·인증·허용 계정 |
 
-**원격 프록시 (`backend/`, Render 환경 변수)** — 비밀값은 이 서버에만 두고 앱이나 저장소에 넣지 않습니다.
+### ☁️ 배포
 
-| 변수 | 설명 |
-|---|---|
-| `OPENAI_API_KEY` | 텍스트 생성·임베딩 |
-| `CLOVA_SPEECH_INVOKE_URL`, `CLOVA_SPEECH_SECRET_KEY` | 녹취 전사 |
-| `CF_ACCOUNT_ID`, `CF_API_TOKEN` | Cloudflare Workers AI |
-| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | 인증(JWT 검증) |
-| `UNSPLASH_ACCESS_KEY` | 사진 검색 |
-| `ALLOWED_EMAILS` | 프록시 사용 허용 계정 |
-| `CMS_PUBLISH_URL`, `CMS_BEARER_TOKEN`, `CMS_ALLOWED_EMAILS` | CMS 송고 |
-| `BACKUP_MASTER_KEY` | 공유·백업 키 파생 |
+- Render: [render.yaml](render.yaml) Blueprint로 원격 프록시 구성. [프록시 운영 문서](backend/README.md) 참고.
+- Supabase: [기본 SQL](article_editor/integration/supabase_setup.sql), [기사 공유](article_editor/integration/supabase_article_shares.sql), [전송 버킷](article_editor/integration/supabase_transfer_bucket.sql) 설정.
+- Windows: `npm run build` 결과를 `article_editor/app/frontend/`에 생성하고 PyInstaller 패키징에 사용한다.
 
-나머지 선택 변수(`RATE_LIMIT_PER_MIN`, `CLOVA_RATE_PER_MIN` 등)는 [backend/README.md](backend/README.md)를 참고하세요.
+<a id="verification"></a>
+## ✅ 검증 결과
 
-### Running Tests
+| 항목 | 방법 | 결과 |
+| --- | --- | --- |
+| 의존성 설치 | `npm ci --no-audit --no-fund` | 성공 |
+| API 경계 및 회귀 테스트 | `npm test` | 99개 통과, 실패 0 |
+| 데이터맵 | 위 테스트의 그래프 투영·직접/간접 관계·우선순위·워크스페이스 범위 | 통과 |
+| 저장·전송·플랫폼 상태 | 위 테스트의 암호화 백업·계약·카드 재렌더링 등 | 통과 |
+| 빌드 | `npm run build` | Vite 8.3.1, 2,005 모듈 변환, 성공 |
+| 빌드 최적화 | Vite 빌드 로그 | 정적·동적 import 중복 경고 1종 |
+| 외부 API·실환경 | 실제 인증·CMS·STT 호출, EXE 설치, 전체 UI E2E 및 현업 효과 측정 | 검증 범위 외 |
+
+### 🧰 테스트 명령
 
 ```powershell
-npm test                                   # UI·API 계약 회귀
+npm test
 npm run build
-npm test --prefix platform-generator       # 플랫폼 변환기
+npm test --prefix platform-generator
 $env:PYTHONPATH = "$pwd\article_editor\.runtime"
-npm --prefix article_editor run test:python  # Python 코어
-npm run test:ui                            # 화면 테스트 (Edge + 가짜 백엔드 + 임시 저장소)
+npm --prefix article_editor run test:python
+npm run test:ui
 ```
 
-### Deployment
+[팀 테스트 가이드](docs/team/TEAM_TEST_GUIDE.md) · [기존 편집기 테스트 기록](article_editor/TEST_REPORT.md)
 
-- **원격 프록시**: [render.yaml](render.yaml) Blueprint로 Render에 배포합니다. Render → New → Blueprint → 이 저장소를 선택하고 비밀값만 입력합니다.
-- **Supabase**: `article_editor/integration/`의 SQL 스크립트(`supabase_setup.sql`, `supabase_article_shares.sql`, `supabase_transfer_bucket.sql`)를 SQL Editor에서 한 번 실행합니다. 모두 기존 객체를 지우지 않는 추가형입니다.
-- **Windows EXE**: PyInstaller로 패키징합니다. [article_editor/packaging/README.md](article_editor/packaging/README.md)를 참고하세요.
+<a id="retrospective"></a>
+## 📈 회고와 향후 계획
 
-## 6. 검증·측정 결과
+### 🧩 해결한 문제
 
-> **확인 필요:** 시험일·버전·표본·성공/실패·재현 로그와 실사용 성과 여부를 분리해 기록.
+| 문제 | 원인 | 해결 |
+| --- | --- | --- |
+| 데이터맵에서 노드를 선택한 뒤 다음 행동이 불명확 | 관계 시각화와 편집 작업의 연결 부족 | 맥락 패널에 다음 행동·직접 연결 자료·검토 우선순위 추가 |
+| 원고·파생 콘텐츠의 관계 추적 | 수정 가능한 원고와 플랫폼 결과의 생명주기 차이 | 기사 ID와 고정본을 기준으로 생성·검수 상태 연결 |
+| 사진·카드 수정 후 불필요한 재렌더링 | 결과 단위 준비 상태 필요 | 카드별 준비 상태 및 실패 카드 재시도 |
+| 저장과 송고 상태 혼동 | 편집 상태와 외부 시스템 성공 여부가 다름 | 작업본·리비전·CMS 송고 기록 분리 |
 
-## 7. 담당 역할·협업
+### 🗺️ 남은 중요한 문제
 
-### Authors
+| 문제 | 왜 중요한가 | 다음 행동 / 완료 기준 |
+| --- | --- | --- |
+| 근거 판정 품질과 누락 | 잘못된 판정은 편집 결정을 오도할 수 있음 | 기사 유형별 평가셋으로 근거 정확도·누락·오탐을 측정 |
+| 기자 업무 성과 | 기능 테스트가 사용성·시간 절감을 증명하지는 않음 | 동일 과업의 기존/개선 흐름 비교, 완료율·시간·오류 측정 |
+| 외부 서비스 운영 | 실제 인증·한도·장애가 제작 흐름에 영향 | STT·AI·CMS별 성공/실패 및 복구 E2E 수행 |
+| 다중 기기 사용량 | 로컬 전사 한도는 전체 서비스 비용을 합산하지 않음 | 공급자 사용량 및 서버 집계 한도 검증 |
 
-**Team Finally**
+| Keep | Problem | Try |
+| --- | --- | --- |
+| 기사 단위 데이터 모델과 편집 판단의 분리 | 검증 품질·실환경 연결·실사용 효과의 정량 근거 부족 | 근거 평가셋, 기자 과업 테스트, 외부 API 장애 시나리오를 연결 |
 
-| 이름 | 역할 | 담당 |
-|---|---|---|
-| 안정빈 | Product / Integration | 제품·데이터 설계, 데스크·데이터맵·보관함·접근 권한 |
-| 강창희 | App Core / AI | 앱 통합, 팩트체크, 계정·보안·백업 |
-| 박소현 | UI/UX / Transcript | 전체 화면 UI/UX, STT·녹취 |
-| 고서연 | Authoring / Media | 기사 작성·저장·송고, 제목·부제, 사진 |
-| 이정민 | Distribution | 플랫폼 원고·카드뉴스, 검수, Renderer |
+<a id="license"></a>
+## 📄 라이선스
 
-## 8. 한계·보안·라이선스
+프로젝트 전체에 대한 별도 LICENSE 파일은 제공되지 않는다. 공개 저장소라는 사실만으로 재배포·상업적 이용 권한이 부여되는 것은 아니다. 외부 모델·데이터의 권리 조건은 [팩트체크 연구 라이선스](research/factcheck-judge/LICENSES.md)를 참고한다.
 
-> **확인 필요:** 실행/보안/개인정보/데이터·이미지·소스 라이선스 및 미완료 범위를 확인.
-
-## 9. 다음 단계·참고 문서
-
-### Documentation
-
-- [저장 설계](docs/STORAGE_DESIGN.md)
-- [백엔드 프록시](backend/README.md)
-- [EXE 패키징](article_editor/packaging/README.md)
-- [시스템 구조·ERD·API·OpenAPI](docs/architecture/)
-
----
-
-> 표준: [Vault README 가이드](https://github.com/beang66/Vault/blob/main/wiki/concepts/GitHub%20README%20%EA%B0%80%EC%9D%B4%EB%93%9C%20%E2%80%94%20%EC%A0%9C%ED%92%88%C2%B7%EC%9D%98%EC%82%AC%EA%B2%B0%EC%A0%95%C2%B7%EA%B2%80%EC%A6%9D.md). 확인 필요는 구현 완료를 의미하지 않습니다.
+Copyright © Team Finally 및 각 기여자.

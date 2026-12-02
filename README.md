@@ -6,6 +6,9 @@
 
 [![GitHub Releases](https://img.shields.io/badge/Windows-Releases-24292f?style=for-the-badge&logo=github)](https://github.com/beang66/ai-newsroom-os/releases)
 [![Architecture](https://img.shields.io/badge/Architecture-Documentation-354968?style=for-the-badge)](docs/architecture/)
+[![Project Report](https://img.shields.io/badge/Project_Report-HTML-00828A?style=for-the-badge)](docs/project-report.html)
+
+**[프로젝트 보고서 원본 (HTML)](docs/project-report.html)** · [HTML 다운로드](https://raw.githubusercontent.com/beang66/ai-newsroom-os/main/docs/project-report.html)
 
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python)
@@ -39,7 +42,8 @@
 9. [설치 및 실행](#setup)
 10. [검증 결과](#verification)
 11. [회고와 향후 계획](#retrospective)
-12. [라이선스](#license)
+12. [프로젝트 보고서 전체 장표](#slides)
+13. [라이선스](#license)
 
 <a id="overview"></a>
 ## 📋 프로젝트 개요
@@ -432,6 +436,140 @@ npm run test:ui
 | Keep | Problem | Try |
 | --- | --- | --- |
 | 기사 단위 데이터 모델과 편집 판단의 분리 | 검증 품질·실환경 연결·실사용 효과의 정량 근거 부족 | 근거 평가셋, 기자 과업 테스트, 외부 API 장애 시나리오를 연결 |
+
+<a id="slides"></a>
+## 🎞️ 프로젝트 보고서 전체 장표
+
+[프로젝트 보고서 원본 HTML](docs/project-report.html) · 최종 보고서(2026.11)의 재구성본 62장. 보고서에 기록된 검증 수치는 해당 발표 당시의 결과이며, 위 검증 결과는 별도의 최신 회귀 테스트 결과입니다.
+
+<details open>
+<summary><strong>프로젝트 보고서 — 전체 62장 펼치기 / 접기</strong></summary>
+
+![01 · 반복은 줄이고,취재에 더 가까이.](docs/slides/01.jpg)
+
+![02 · 원고는 끝났는데,퇴근은 아직입니다](docs/slides/02.jpg)
+
+![03 · AI 도구는 많지만,기자의 업무에 특화된 AI는 부족합니다](docs/slides/03.jpg)
+
+![04 · 기능을 연결하려면,먼저 데이터가 연결되어야 합니다.](docs/slides/04.jpg)
+
+![05 · 로그인부터 송고·변환까지, 실제 작업 경로](docs/slides/05.jpg)
+
+![06 · 핵심 기능 워크플로](docs/slides/06.jpg)
+
+![07 · 만들었고, 현업 기자 5명이 직접 써 봤습니다](docs/slides/07.jpg)
+
+![08 · 사용자 테스트 — 현업 기자 5명, 10.13–10.27](docs/slides/08.jpg)
+
+![09 · 참여자별 점수와 핵심 의견](docs/slides/09.jpg)
+
+![10 · 확인된 가치와 다음 개선 순서](docs/slides/10.jpg)
+
+![11 · 기술 테스트 — 회귀 121건 통과, 변환기 의존성이 남은 게이트](docs/slides/11.jpg)
+
+![12 · 근거가 후보 안에 들어와야 판정기가 맞힐 수 있습니다](docs/slides/12.jpg)
+
+![13 · 평가 기준을 바꾸고, 큰 표는 찾은 행만 보냅니다](docs/slides/13.jpg)
+
+![14 · 설치 파일에서 첫 모델 준비까지](docs/slides/14.jpg)
+
+![15 · 릴리스 판정 — 보안 P0·P1은 해결, 변환기 게이트만 남았습니다](docs/slides/15.jpg)
+
+![16 · 기사 공유와 접근 권한 — 화면이 아니라 DB가 판정합니다](docs/slides/16.jpg)
+
+![17 · 로그인](docs/slides/17.jpg)
+
+![18 · 오늘의 데스크](docs/slides/18.jpg)
+
+![19 · 기사 작성·사진 편집](docs/slides/19.jpg)
+
+![20 · 팩트체크·근거 검증](docs/slides/20.jpg)
+
+![21 · 인터뷰 & 오디오](docs/slides/21.jpg)
+
+![22 · 콘텐츠 변환](docs/slides/22.jpg)
+
+![23 · 데이터맵](docs/slides/23.jpg)
+
+![24 · 기사 보관함](docs/slides/24.jpg)
+
+![25 · 환경 설정](docs/slides/25.jpg)
+
+![26 · 조사에 참여한 현업 9명](docs/slides/26.jpg)
+
+![27 · 현업 조사에 사용한 설문지](docs/slides/27.jpg)
+
+![28 · 현업의 목소리로문제를 더확신하게되었습니다](docs/slides/28.jpg)
+
+![29 · 만들면서, 제품의 정의가 바뀌었습니다](docs/slides/29.jpg)
+
+![30 · 조사에서 사용자 테스트까지,7주 동안 기사 한 건의 흐름을 완성했습니다.](docs/slides/30.jpg)
+
+![31 · 기능 담당을 넘어,통합 책임까지 정의했습니다.](docs/slides/31.jpg)
+
+![32 · 어려운 건 모델이 아니라 연결이었습니다](docs/slides/32.jpg)
+
+![33 · 오류 수정 기록 — 보안과 인증](docs/slides/33.jpg)
+
+![34 · 오류 수정 기록 — 저장과 데이터 정합성](docs/slides/34.jpg)
+
+![35 · 중간 점검 피드백을 이렇게 반영했습니다](docs/slides/35.jpg)
+
+![36 · 증빙: PR과 커밋](docs/slides/36.jpg)
+
+![37 · 프로젝트 회고 — 다섯 명이 돌아본 7주](docs/slides/37.jpg)
+
+![38 · UI에서 Windows EXE까지,하나의 App Core로 연결합니다.](docs/slides/38.jpg)
+
+![39 · 프론트·로컬 Core·AI·인프라를 만든 기술](docs/slides/39.jpg)
+
+![40 · 기술 스택 — 프론트엔드와 데스크톱·로컬 코어](docs/slides/40.jpg)
+
+![41 · 기술 스택 — 플랫폼 변환기·원격 프록시·외부 서비스](docs/slides/41.jpg)
+
+![42 · 프로젝트 파일 구조 — 최상위와 메인 UI](docs/slides/42.jpg)
+
+![43 · 프로젝트 파일 구조 — 코어·변환기·문서](docs/slides/43.jpg)
+
+![44 · 로컬 ERD — 기사·자료·녹취·변환을 계정별 SQLCipher에](docs/slides/44.jpg)
+
+![45 · 클라우드 ERD와 목표 ERD](docs/slides/45.jpg)
+
+![46 · 로컬 스키마 v8과 Supabase 스크립트](docs/slides/46.jpg)
+
+![47 · 자동 저장 · 수동 저장 · 송고의 역할 분리](docs/slides/47.jpg)
+
+![48 · AI 모델은 어디서 돌고, 무엇을 학습했나](docs/slides/48.jpg)
+
+![49 · API 명세 — 화면은 Core 계약 하나만 부릅니다](docs/slides/49.jpg)
+
+![50 · 화면과 소스 파일](docs/slides/50.jpg)
+
+![51 · 근거 검색: DenseFly + BM25를 RRF로 합치기](docs/slides/51.jpg)
+
+![52 · 제목·부제 환각 차단: 근거에 없는 수치 걸러내기](docs/slides/52.jpg)
+
+![53 · 플랫폼 변환: 인용은 AI가 아니라 코드가 확인합니다](docs/slides/53.jpg)
+
+![54 · 데이터맵: 취재자료 연관도 점수](docs/slides/54.jpg)
+
+![55 · 팩트체크는 자료 전체 대신,필요한 근거만 봅니다.](docs/slides/55.jpg)
+
+![56 · 근거 검색과 판정: 후보를 좁히고 충돌은 보류](docs/slides/56.jpg)
+
+![57 · 기자 한 명이 월 70분만 아껴도 구독료를 회수합니다](docs/slides/57.jpg)
+
+![58 · 기사 1건 비용: 청구 기록이 없어 단가로 추정했습니다](docs/slides/58.jpg)
+
+![59 · 팀 구독으로 시작해 연동·보안으로 확장](docs/slides/59.jpg)
+
+![60 · 유료화는 판매보다 반복 사용에서 시작합니다](docs/slides/60.jpg)
+
+![61 · 다음 목표는 기능이 아니라 실무 검증입니다](docs/slides/61.jpg)
+
+![62 · Thank you.](docs/slides/62.jpg)
+
+</details>
 
 <a id="license"></a>
 ## 📄 라이선스

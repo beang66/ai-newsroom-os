@@ -574,6 +574,8 @@ npm run test:ui
 <a id="license"></a>
 ## 📄 라이선스
 
+[저작권 및 이용 허락 안내](COPYRIGHT.md)
+
 프로젝트 전체에 대한 별도 LICENSE 파일은 제공되지 않는다. 공개 저장소라는 사실만으로 재배포·상업적 이용 권한이 부여되는 것은 아니다. 외부 모델·데이터의 권리 조건은 [팩트체크 연구 라이선스](research/factcheck-judge/LICENSES.md)를 참고한다.
 
 Copyright © Team Finally 및 각 기여자.
